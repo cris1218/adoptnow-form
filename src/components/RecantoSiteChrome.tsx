@@ -12,7 +12,7 @@ import {
 
 export function RecantoSiteChrome({ children }: { children: ReactNode }) {
   return (
-    <div className="relative min-h-dvh overflow-x-hidden bg-brand-bg">
+    <div className="relative flex min-h-dvh flex-col overflow-x-clip bg-brand-bg">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -top-24 right-[-4rem] h-64 w-64 rounded-full bg-brand-light/25 blur-3xl md:h-96 md:w-96"
@@ -60,11 +60,11 @@ export function RecantoSiteChrome({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main className="relative z-10 mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-10 lg:px-8 lg:py-12">
+      <main className="relative z-10 mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-10 lg:px-8 lg:py-12">
         <RecantoPageTransition>{children}</RecantoPageTransition>
       </main>
 
-      <footer className="relative z-10 border-t border-stone-200/70 px-4 py-6 text-center sm:px-6 lg:px-8">
+      <footer className="relative z-10 mt-auto border-t border-stone-200/70 px-4 py-6 text-center sm:px-6 lg:px-8">
         <div className="mx-auto flex w-full max-w-6xl flex-col items-center gap-3">
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
             <a

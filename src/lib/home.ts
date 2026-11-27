@@ -1,3 +1,5 @@
+export type HomeCampaignStatus = "open" | "closed";
+
 export type HomeRaffleCard = {
   id: string;
   title: string;
@@ -7,6 +9,7 @@ export type HomeRaffleCard = {
   photoUrls: string[];
   publicToken: string;
   drawAt: string | null;
+  status: HomeCampaignStatus;
 };
 
 export type HomeVaquinhaCard = {
@@ -19,7 +22,14 @@ export type HomeVaquinhaCard = {
   photoUrls: string[];
   publicToken: string;
   endsAt: string | null;
+  status: HomeCampaignStatus;
 };
+
+function mapCampaignStatus(raw: unknown): HomeCampaignStatus {
+  return String(raw ?? "").trim().toLowerCase() === "closed"
+    ? "closed"
+    : "open";
+}
 
 export function mapHomeRaffle(raw: Record<string, unknown>): HomeRaffleCard {
   return {
@@ -33,6 +43,7 @@ export function mapHomeRaffle(raw: Record<string, unknown>): HomeRaffleCard {
       : [],
     publicToken: String(raw.public_token ?? ""),
     drawAt: raw.draw_at == null ? null : String(raw.draw_at),
+    status: mapCampaignStatus(raw.status),
   };
 }
 
@@ -51,6 +62,7 @@ export function mapHomeVaquinha(
       : [],
     publicToken: String(raw.public_token ?? ""),
     endsAt: raw.ends_at == null ? null : String(raw.ends_at),
+    status: mapCampaignStatus(raw.status),
   };
 }
 

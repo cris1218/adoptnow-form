@@ -36,7 +36,7 @@ export function RecantoCampaignsList({
     return (
       <div className="rounded-[1.75rem] border border-white/70 bg-white/90 px-5 py-8 text-center shadow-[0_18px_50px_rgba(14,90,88,0.12)] sm:px-8">
         <p className="text-base font-semibold text-stone-900">
-          Nenhuma campanha aberta no momento
+          Nenhuma campanha no momento
         </p>
         <p className="mt-2 text-sm text-stone-600">
           Quando houver rifa ou vaquinha, elas aparecem aqui.
@@ -53,31 +53,41 @@ export function RecantoCampaignsList({
             Rifas
           </h2>
           <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {raffles.map((raffle) => (
-              <a
-                key={raffle.id}
-                href={`/rifa?token=${encodeURIComponent(raffle.publicToken)}`}
-                className="group overflow-hidden rounded-[1.5rem] border border-white/70 bg-white/95 shadow-[0_14px_40px_rgba(14,90,88,0.1)] transition hover:-translate-y-0.5 hover:shadow-[0_18px_50px_rgba(14,90,88,0.16)]"
-              >
-                <CardImage urls={raffle.photoUrls} alt={raffle.title} />
-                <div className="space-y-2 p-4">
-                  <p className="text-lg font-bold tracking-tight text-stone-900">
-                    {raffle.title}
-                  </p>
-                  {raffle.itemsDescription ? (
-                    <p className="line-clamp-2 text-sm leading-relaxed text-stone-600">
-                      {raffle.itemsDescription}
+            {raffles.map((raffle) => {
+              const closed = raffle.status === "closed";
+              return (
+                <a
+                  key={raffle.id}
+                  href={`/rifa?token=${encodeURIComponent(raffle.publicToken)}`}
+                  className="group overflow-hidden rounded-[1.5rem] border border-white/70 bg-white/95 shadow-[0_14px_40px_rgba(14,90,88,0.1)] transition hover:-translate-y-0.5 hover:shadow-[0_18px_50px_rgba(14,90,88,0.16)]"
+                >
+                  <CardImage urls={raffle.photoUrls} alt={raffle.title} />
+                  <div className="space-y-2 p-4">
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="text-lg font-bold tracking-tight text-stone-900">
+                        {raffle.title}
+                      </p>
+                      {closed ? (
+                        <span className="shrink-0 rounded-full bg-stone-200 px-2.5 py-1 text-xs font-semibold text-stone-700">
+                          Encerrada
+                        </span>
+                      ) : null}
+                    </div>
+                    {raffle.itemsDescription ? (
+                      <p className="line-clamp-2 text-sm leading-relaxed text-stone-600">
+                        {raffle.itemsDescription}
+                      </p>
+                    ) : null}
+                    <p className="text-sm font-semibold text-brand-dark">
+                      {formatCentsBrl(raffle.priceCents)} por número
                     </p>
-                  ) : null}
-                  <p className="text-sm font-semibold text-brand-dark">
-                    {formatCentsBrl(raffle.priceCents)} por número
-                  </p>
-                  <span className="inline-flex text-sm font-semibold text-stone-800 group-hover:text-brand-950">
-                    Participar →
-                  </span>
-                </div>
-              </a>
-            ))}
+                    <span className="inline-flex text-sm font-semibold text-stone-800 group-hover:text-brand-950">
+                      {closed ? "Ver →" : "Participar →"}
+                    </span>
+                  </div>
+                </a>
+              );
+            })}
           </div>
         </div>
       ) : null}
@@ -93,6 +103,7 @@ export function RecantoCampaignsList({
                 vaquinha.raisedCents,
                 vaquinha.goalCents
               );
+              const closed = vaquinha.status === "closed";
               return (
                 <a
                   key={vaquinha.id}
@@ -104,9 +115,16 @@ export function RecantoCampaignsList({
                     alt={vaquinha.title}
                   />
                   <div className="space-y-2 p-4">
-                    <p className="text-lg font-bold tracking-tight text-stone-900">
-                      {vaquinha.title}
-                    </p>
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="text-lg font-bold tracking-tight text-stone-900">
+                        {vaquinha.title}
+                      </p>
+                      {closed ? (
+                        <span className="shrink-0 rounded-full bg-stone-200 px-2.5 py-1 text-xs font-semibold text-stone-700">
+                          Encerrada
+                        </span>
+                      ) : null}
+                    </div>
                     {vaquinha.description ? (
                       <p className="line-clamp-2 text-sm leading-relaxed text-stone-600">
                         {vaquinha.description}
@@ -133,7 +151,7 @@ export function RecantoCampaignsList({
                       </div>
                     </div>
                     <span className="inline-flex text-sm font-semibold text-stone-800 group-hover:text-brand-950">
-                      Doar →
+                      {closed ? "Ver →" : "Doar →"}
                     </span>
                   </div>
                 </a>

@@ -20,7 +20,7 @@ export function SiteShell({
       : "max-w-lg";
 
   return (
-    <div className="relative flex min-h-dvh flex-col overflow-x-hidden bg-brand-bg">
+    <div className="relative flex min-h-dvh flex-col overflow-x-clip bg-brand-bg">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -top-24 right-[-4rem] h-64 w-64 rounded-full bg-brand-light/25 blur-3xl"

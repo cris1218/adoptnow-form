@@ -21,8 +21,10 @@ export function RecantoHome({
   vaquinhas: HomeVaquinhaCard[];
 }) {
   const previewCats = cats.slice(0, 4);
-  const previewRaffle = raffles[0] ?? null;
-  const previewVaquinha = vaquinhas[0] ?? null;
+  const previewRaffle =
+    raffles.find((item) => item.status === "open") ?? null;
+  const previewVaquinha =
+    vaquinhas.find((item) => item.status === "open") ?? null;
 
   return (
     <RecantoSiteChrome>

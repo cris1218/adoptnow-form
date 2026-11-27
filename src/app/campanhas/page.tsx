@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Campanhas | Recanto do Ron Ron",
   description:
-    "Rifas e vaquinhas abertas para apoiar o Recanto do Ron Ron em Ponta Grossa.",
+    "Rifas e vaquinhas do Recanto do Ron Ron em Ponta Grossa — abertas e encerradas.",
 };
 
 export default async function CampanhasPage() {
@@ -19,10 +19,10 @@ export default async function CampanhasPage() {
     <RecantoSiteChrome>
       <div className="mb-5 sm:mb-6">
         <h1 className="text-2xl font-extrabold tracking-tight text-stone-900 sm:text-3xl">
-          Campanhas abertas
+          Campanhas
         </h1>
         <p className="mt-2 text-sm text-stone-600 sm:text-base">
-          Rifas e vaquinhas ativas para apoiar o Recanto.
+          Rifas e vaquinhas abertas e encerradas do Recanto.
         </p>
       </div>
       <RecantoCampaignsList raffles={raffles} vaquinhas={vaquinhas} />
