@@ -4,6 +4,8 @@ import { RecantoCampaignsList } from "@/components/RecantoCampaignsList";
 import { RecantoSiteChrome } from "@/components/RecantoSiteChrome";
 import { loadHomeCampaigns } from "@/app/homeActions";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Campanhas | Recanto do Ron Ron",
   description:

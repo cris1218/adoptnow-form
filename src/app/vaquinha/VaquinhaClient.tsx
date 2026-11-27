@@ -498,21 +498,7 @@ export function VaquinhaClient({
           </div>
           {closingDocumentUrl ? (
             closingDocumentIsImage ? (
-              <div className="overflow-hidden rounded-[1.75rem] border border-white/70 bg-stone-100 shadow-[0_18px_50px_rgba(14,90,88,0.12)]">
-                <a
-                  href={closingDocumentUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="block"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={closingDocumentUrl}
-                    alt="Documento do encerramento"
-                    className="aspect-[4/3] w-full object-cover sm:aspect-[16/10]"
-                  />
-                </a>
-              </div>
+              <VaquinhaPhotoCarousel urls={[closingDocumentUrl]} />
             ) : (
               <a
                 href={closingDocumentUrl}

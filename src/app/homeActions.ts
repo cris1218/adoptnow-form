@@ -1,5 +1,7 @@
 "use server";
 
+import { connection } from "next/server";
+
 import {
   listAvailableAdoptionCats,
   type AvailableAdoptionCat,
@@ -17,6 +19,9 @@ export async function loadHomeCampaigns(): Promise<{
   raffles: HomeRaffleCard[];
   vaquinhas: HomeVaquinhaCard[];
 }> {
+  // Campanhas mudam com doações; não pode ficar com %/valor estático em cache.
+  await connection();
+
   const supabase = getSupabaseServer();
 
   const [cats, rafflesResult, vaquinhasResult] = await Promise.all([
