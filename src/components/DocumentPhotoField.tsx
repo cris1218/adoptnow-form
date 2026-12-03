@@ -131,7 +131,7 @@ export function DocumentPhotoField({
       : !publicUrl
         ? "Envie a foto do documento com foto."
         : checkDocument && !proof
-          ? "Envie uma foto em que o documento seja reconhecido."
+          ? "Envie um arquivo ou uma foto mais legível do documento."
           : "";
 
   useEffect(() => {
@@ -390,9 +390,9 @@ export function DocumentPhotoField({
           role="alert"
           className="mt-2 rounded-xl bg-rose-50 px-3 py-2 text-sm font-medium leading-relaxed text-rose-800"
         >
-          Não conseguimos validar o documento nesta foto. Tire outra foto
-          mostrando o documento inteiro, sem dedos ou objetos na frente, bem
-          iluminado e sem reflexo.
+          Não conseguimos ler bem o documento neste envio. Envie um arquivo ou
+          uma foto mais legível, com o documento inteiro, nítido e sem nada
+          por cima (janelas, dedos ou reflexo).
         </p>
       ) : null}
       {checkStatus === "nao_verificado" ? (

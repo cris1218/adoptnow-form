@@ -15,7 +15,7 @@ export type DocumentPhotoVerification = {
 };
 
 export const DOCUMENT_NOT_RECOGNIZED_MESSAGE =
-  "Envie uma foto em que o documento seja reconhecido.";
+  "Envie um arquivo ou uma foto mais legível do documento.";
 
 function proofFor(url: string): string | null {
   const secret = process.env.GEMINI_API_KEY;
