@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import { CompletionForm } from "@/app/completar-cadastro/CompletionForm";
 import { SiteShell } from "@/components/SiteShell";
 
+export const maxDuration = 60;
+
 export const metadata: Metadata = {
   title: "Completar cadastro | Recanto do Ron Ron",
   description:

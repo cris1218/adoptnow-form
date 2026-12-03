@@ -48,7 +48,7 @@ export function verifiedDocumentCheck(
 const GEMINI_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models";
 const DEFAULT_GEMINI_MODEL = "gemini-flash-latest";
 const MAX_DOCUMENT_BYTES = 10 * 1024 * 1024;
-const REQUEST_TIMEOUT_MS = 20_000;
+const REQUEST_TIMEOUT_MS = 55_000;
 
 const SUPPORTED_MIME_TYPES = new Set([
   "image/jpeg",

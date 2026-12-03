@@ -7,6 +7,8 @@ import { SiteShell } from "@/components/SiteShell";
 import { getAdoptionFormAccess, getExclusiveCatForm } from "@/app/actions";
 import { loadHomeCampaigns } from "@/app/homeActions";
 
+export const maxDuration = 60;
+
 export const metadata: Metadata = {
   title: "Recanto do Ron Ron | Adoção, rifas e vaquinhas",
   description:
