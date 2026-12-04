@@ -65,14 +65,22 @@ export function RecantoCatCard({ cat }: { cat: AvailableAdoptionCat }) {
               ? ` · ${formatApproximateAge(cat.birthDateApprox)}`
               : ""}
           </p>
-          <a
-            href={whatsappInterestLink(cat.name)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex pt-1 text-xs font-semibold text-brand-dark transition hover:text-brand-950 sm:text-sm"
-          >
-            Quero adotar →
-          </a>
+          <div className="flex flex-col gap-1 pt-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-3">
+            <a
+              href={whatsappInterestLink(cat.name)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex text-xs font-semibold text-brand-dark transition hover:text-brand-950 sm:text-sm"
+            >
+              Quero adotar →
+            </a>
+            <a
+              href={`/apadrinhar?catId=${encodeURIComponent(cat.id)}`}
+              className="inline-flex text-xs font-semibold text-pink-700 transition hover:text-pink-900 sm:text-sm"
+            >
+              Apadrinhar →
+            </a>
+          </div>
         </div>
       </article>
 

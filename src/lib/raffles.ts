@@ -135,10 +135,15 @@ export function mapBuyerOrders(raw: unknown): BuyerOrder[] {
 /** E-mail técnico do pagador no Checkout Transparente (MP exige e-mail válido). */
 export function technicalPayerEmail(
   phone: string,
-  product: "vaquinha" | "rifa" = "rifa"
+  product: "vaquinha" | "rifa" | "apadrinha" = "rifa"
 ): string {
   const digits = phone.replace(/\D/g, "") || "00000000000";
-  const prefix = product === "vaquinha" ? "vaquinha" : "rifa";
+  const prefix =
+    product === "vaquinha"
+      ? "vaquinha"
+      : product === "apadrinha"
+        ? "apadrinha"
+        : "rifa";
   // .invalid é rejeitado pelo MP; domínio técnico do site.
   return `${prefix}.${digits}@recantoronron.com.br`;
 }

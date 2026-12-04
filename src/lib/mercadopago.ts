@@ -2,7 +2,7 @@ import { technicalPayerEmail } from "@/lib/raffles";
 
 const MP_API = "https://api.mercadopago.com";
 
-export type MercadoPagoProductKind = "vaquinha" | "rifa";
+export type MercadoPagoProductKind = "vaquinha" | "rifa" | "apadrinha";
 
 export type MercadoPagoPixPayment = {
   id: string;
@@ -20,15 +20,30 @@ export function mercadoPagoExternalReference(
   orderId: string
 ): string {
   const id = orderId.trim();
-  return kind === "vaquinha" ? `vaq:${id}` : `rifa:${id}`;
+  if (kind === "vaquinha") return `vaq:${id}`;
+  if (kind === "apadrinha") return `apadrinha:${id}`;
+  return `rifa:${id}`;
 }
 
-/** Aceita referência nova (vaq:/rifa:) e UUID legado. */
+/** Aceita referência nova (vaq:/rifa:/apadrinha:) e UUID legado. */
 export function parseMercadoPagoOrderId(externalReference: string): string {
   const raw = externalReference.trim();
   if (raw.startsWith("vaq:")) return raw.slice(4).trim();
+  if (raw.startsWith("apadrinha:")) return raw.slice(10).trim();
   if (raw.startsWith("rifa:")) return raw.slice(5).trim();
   return raw;
+}
+
+function productLabel(kind: MercadoPagoProductKind): string {
+  if (kind === "vaquinha") return "Vaquinha";
+  if (kind === "apadrinha") return "Apadrinhamento";
+  return "Rifa";
+}
+
+function statementDescriptor(kind: MercadoPagoProductKind): string {
+  if (kind === "vaquinha") return "VAQUINHA";
+  if (kind === "apadrinha") return "APADRINHA";
+  return "RIFA";
 }
 
 /** MP Pix exige expiração entre 30 min e 30 dias. */
@@ -86,23 +101,16 @@ async function postPixPayment(input: {
   const expires = new Date(
     Date.now() + input.expirationMinutes * 60_000
   ).toISOString();
+  const label = productLabel(input.productKind);
   const campaignTitle = (() => {
     const raw = (input.campaignTitle ?? "").trim();
     if (raw) return raw;
     return input.description
-      .replace(/^(Vaquinha|Rifa)\s*·\s*/i, "")
+      .replace(/^(Vaquinha|Rifa|Apadrinhamento)\s*·\s*/i, "")
       .trim();
   })();
-  const itemTitle =
-    input.productKind === "vaquinha"
-      ? `Vaquinha · ${campaignTitle}`.slice(0, 200)
-      : `Rifa · ${campaignTitle}`.slice(0, 200);
-  const description =
-    input.productKind === "vaquinha"
-      ? `Vaquinha · ${campaignTitle}`.slice(0, 200)
-      : input.description.slice(0, 200).startsWith("Rifa")
-        ? input.description.slice(0, 200)
-        : `Rifa · ${campaignTitle}`.slice(0, 200);
+  const itemTitle = `${label} · ${campaignTitle}`.slice(0, 200);
+  const description = `${label} · ${campaignTitle}`.slice(0, 200);
   const response = await fetch(`${MP_API}/v1/payments`, {
     method: "POST",
     headers: {
@@ -267,25 +275,24 @@ export async function createCardPayment(input: {
     Math.min(input.installments ?? 1, maxInstallments)
   );
   const productKind = input.productKind ?? "vaquinha";
+  const label = productLabel(productKind);
   const campaignTitle = (() => {
     const raw = (input.campaignTitle ?? "").trim();
     if (raw) return raw;
     // Evita "Vaquinha · Vaquinha · …" se description já veio prefixada.
     return input.description
-      .replace(/^(Vaquinha|Rifa)\s*·\s*/i, "")
+      .replace(/^(Vaquinha|Rifa|Apadrinhamento)\s*·\s*/i, "")
       .trim()
       .slice(0, 120);
   })();
-  const itemTitle =
-    productKind === "vaquinha"
-      ? `Vaquinha · ${campaignTitle}`.slice(0, 200)
-      : `Rifa · ${campaignTitle}`.slice(0, 200);
-  const description =
-    productKind === "vaquinha"
-      ? `Vaquinha · ${campaignTitle}`.slice(0, 200)
-      : input.description.slice(0, 200).startsWith("Rifa")
-        ? input.description.slice(0, 200)
-        : `Rifa · ${campaignTitle}`.slice(0, 200);
+  const itemTitle = `${label} · ${campaignTitle}`.slice(0, 200);
+  const description = `${label} · ${campaignTitle}`.slice(0, 200);
+  const defaultWebhook =
+    productKind === "rifa"
+      ? `${siteUrl()}/api/rifas/webhook`
+      : productKind === "apadrinha"
+        ? `${siteUrl()}/api/apadrinhamentos/webhook`
+        : `${siteUrl()}/api/vaquinhas/webhook`;
   const body: Record<string, unknown> = {
     transaction_amount: amount,
     token,
@@ -299,13 +306,8 @@ export async function createCardPayment(input: {
       productKind,
       input.orderId
     ),
-    notification_url:
-      input.notificationUrl?.trim() ||
-      (productKind === "rifa"
-        ? `${siteUrl()}/api/rifas/webhook`
-        : `${siteUrl()}/api/vaquinhas/webhook`),
-    statement_descriptor:
-      productKind === "vaquinha" ? "VAQUINHA" : "RIFA",
+    notification_url: input.notificationUrl?.trim() || defaultWebhook,
+    statement_descriptor: statementDescriptor(productKind),
     metadata: {
       product: productKind,
       order_id: input.orderId,

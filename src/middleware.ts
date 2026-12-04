@@ -23,6 +23,7 @@ function apiBucket(pathname: string): {
   if (
     pathname.startsWith("/api/rifas/webhook") ||
     pathname.startsWith("/api/vaquinhas/webhook") ||
+    pathname.startsWith("/api/apadrinhamentos/webhook") ||
     pathname.startsWith("/api/webhooks/mercadopago")
   ) {
     return { bucket: "api:webhook", limit: 120, windowSeconds: 60 };

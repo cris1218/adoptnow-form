@@ -26,7 +26,9 @@ function channelForType(type: string): string {
     type === "raffle-paid" ||
     type.startsWith("raffle-") ||
     type === "vaquinha-paid" ||
-    type.startsWith("vaquinha-")
+    type.startsWith("vaquinha-") ||
+    type === "sponsorship-paid" ||
+    type.startsWith("sponsorship-")
   ) {
     return "raffles";
   }
@@ -247,6 +249,32 @@ export async function notifyStaffVaquinhaPaid(input: {
       vaquinhaId: input.vaquinhaId,
       orderId: input.orderId,
       vaquinhaTitle: title,
+    },
+  });
+}
+
+export async function notifyStaffSponsorshipPaid(input: {
+  sponsorshipId: string;
+  paymentId: string;
+  catName: string;
+  isAnonymous: boolean;
+  sponsorName: string;
+  amountCents: number;
+}): Promise<number> {
+  const cat = input.catName.trim() || "gatinho";
+  const amount = formatCentsBrl(input.amountCents);
+  const body = input.isAnonymous
+    ? `Apadrinhamento anônimo de ${amount}/mês para ${cat}.`
+    : `${input.sponsorName.trim() || "Alguém"} apadrinhou ${cat} com ${amount}/mês.`;
+
+  return notifyStaff({
+    title: "Apadrinhamento pago",
+    body,
+    data: {
+      type: "sponsorship-paid",
+      sponsorshipId: input.sponsorshipId,
+      paymentId: input.paymentId,
+      catName: cat,
     },
   });
 }
