@@ -19,7 +19,9 @@ import { SiteAlert, type SiteAlertState } from "@/components/SiteAlert";
 import { FieldError, fieldBorderClass } from "@/components/FormFields";
 import { PawMark } from "@/components/PawMark";
 import {
+  formatApproximateAge,
   formatCatSexLabel,
+  formatFivFelvResult,
 } from "@/lib/availableCats";
 import { pixQrImageUrl } from "@/lib/pixBrCode";
 import {
@@ -31,11 +33,25 @@ import {
   cardChargeCentsFromDonation,
   cardFeeCentsFromDonation,
   formatCentsBrl,
+  formatSponsorshipCatNeutered,
   getSponsorshipPortalUrl,
   type PublicSponsorshipCat,
   type SponsorshipBillingMode,
   type SponsorshipPaymentOrder,
 } from "@/lib/sponsorships";
+
+function CatDetail({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <p className="text-[11px] font-semibold uppercase tracking-wide text-stone-500">
+        {label}
+      </p>
+      <p className="mt-0.5 text-sm font-semibold leading-snug text-stone-900">
+        {value}
+      </p>
+    </div>
+  );
+}
 
 const SHOW_CARD_PAYMENT = true;
 
@@ -332,6 +348,8 @@ export function ApadrinharClient({ cat }: { cat: PublicSponsorshipCat }) {
   const personalLink = activeOrder?.publicToken
     ? getSponsorshipPortalUrl(activeOrder.publicToken)
     : "";
+  const fivLabel = formatFivFelvResult(cat.fiv);
+  const felvLabel = formatFivFelvResult(cat.felv);
 
   async function copyPersonalLink() {
     if (!personalLink) return;
@@ -372,18 +390,38 @@ export function ApadrinharClient({ cat }: { cat: PublicSponsorshipCat }) {
             <PawMark className="h-12 w-12 opacity-70" />
           </div>
         )}
-        <div className="space-y-1 p-5">
-          <h1 className="text-2xl font-bold tracking-tight text-stone-900">
-            {cat.name}
-          </h1>
-          <p className="text-sm text-stone-600">
-            {formatCatSexLabel(cat.sex)}
-            {cat.hasSponsor
-              ? ` · já tem ${cat.activeSponsorsCount} ${
-                  cat.activeSponsorsCount === 1 ? "padrinho" : "padrinhos"
-                }`
-              : ""}
-          </p>
+        <div className="space-y-4 p-5">
+          <div className="space-y-1">
+            <h1 className="text-2xl font-bold tracking-tight text-stone-900">
+              {cat.name}
+            </h1>
+            <p className="text-sm text-stone-600">
+              {formatCatSexLabel(cat.sex)}
+              {cat.hasSponsor
+                ? ` · já tem ${cat.activeSponsorsCount} ${
+                    cat.activeSponsorsCount === 1 ? "padrinho" : "padrinhos"
+                  }`
+                : ""}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 gap-x-3 gap-y-3 rounded-2xl border border-stone-200 bg-stone-50/80 p-3">
+            <CatDetail
+              label="Cor do pelo"
+              value={cat.furColor || "Não informada"}
+            />
+            <CatDetail
+              label="Idade aprox."
+              value={formatApproximateAge(cat.birthDateApprox)}
+            />
+            <CatDetail
+              label="Castração"
+              value={formatSponsorshipCatNeutered(cat.sex, cat.neutered)}
+            />
+            {fivLabel ? <CatDetail label="FIV" value={fivLabel} /> : null}
+            {felvLabel ? <CatDetail label="FELV" value={felvLabel} /> : null}
+          </div>
+
           <p className="text-sm leading-relaxed text-stone-600">
             Apadrinhar {cat.name} é um gesto de carinho enquanto{" "}
             {cat.sex === "femea" ? "ela" : "ele"} espera a família certa. Com um

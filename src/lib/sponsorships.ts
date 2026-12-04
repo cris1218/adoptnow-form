@@ -14,11 +14,15 @@ export type PublicSponsorshipCat = {
   name: string;
   sex: string;
   furColor: string;
+  birthDateApprox: string | null;
   photoUrl: string;
   status: string;
   hasSponsor: boolean;
   sponsorshipMonthlyTotalCents: number;
   activeSponsorsCount: number;
+  fiv: string;
+  felv: string;
+  neutered: boolean;
 };
 
 export type SponsorshipPaymentOrder = {
@@ -235,11 +239,16 @@ export {
 export function mapPublicSponsorshipCat(
   raw: Record<string, unknown>
 ): PublicSponsorshipCat {
+  const birthRaw = raw.birth_date_approx;
   return {
     id: String(raw.id ?? ""),
     name: String(raw.name ?? "").trim() || "Gato",
     sex: String(raw.sex ?? ""),
-    furColor: String(raw.fur_color ?? ""),
+    furColor: String(raw.fur_color ?? "").trim(),
+    birthDateApprox:
+      birthRaw == null || String(birthRaw).trim() === ""
+        ? null
+        : String(birthRaw).slice(0, 10),
     photoUrl: String(raw.photo_url ?? "").trim(),
     status: String(raw.status ?? ""),
     hasSponsor: Boolean(raw.has_sponsor),
@@ -247,7 +256,20 @@ export function mapPublicSponsorshipCat(
       raw.sponsorship_monthly_total_cents ?? 0
     ),
     activeSponsorsCount: Number(raw.active_sponsors_count ?? 0),
+    fiv: String(raw.fiv ?? "").trim(),
+    felv: String(raw.felv ?? "").trim(),
+    neutered: Boolean(raw.neutered),
   };
+}
+
+export function formatSponsorshipCatNeutered(
+  sex: string,
+  neutered: boolean
+): string {
+  if (!neutered) {
+    return sex === "femea" ? "Não castrada" : "Não castrado";
+  }
+  return sex === "femea" ? "Castrada" : "Castrado";
 }
 
 function mapPaymentMethod(value: unknown): SponsorshipPaymentMethod {
