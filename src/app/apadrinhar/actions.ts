@@ -140,9 +140,7 @@ export async function createSponsorshipDonation(input: {
   sponsorName: string;
   sponsorPhone: string;
   sponsorEmail?: string;
-  isAnonymous: boolean;
   billingMode: SponsorshipBillingMode;
-  notifyOnAdoption: boolean;
 }): Promise<{
   ok: boolean;
   message?: string;
@@ -184,9 +182,9 @@ export async function createSponsorshipDonation(input: {
       p_sponsor_name: name,
       p_sponsor_phone: phone,
       p_sponsor_email: (input.sponsorEmail ?? "").trim(),
-      p_is_anonymous: input.isAnonymous,
+      p_is_anonymous: false,
       p_billing_mode: billingMode,
-      p_notify_on_adoption: input.notifyOnAdoption,
+      p_notify_on_adoption: true,
     });
 
     if (error) {
@@ -307,9 +305,7 @@ export async function paySponsorshipWithCard(input: {
   sponsorName: string;
   sponsorPhone: string;
   sponsorEmail?: string;
-  isAnonymous: boolean;
   billingMode: SponsorshipBillingMode;
-  notifyOnAdoption: boolean;
   cardToken: string;
   paymentMethodId: string;
   issuerId?: string | number | null;
@@ -355,9 +351,9 @@ export async function paySponsorshipWithCard(input: {
       p_sponsor_name: name,
       p_sponsor_phone: phone,
       p_sponsor_email: (input.sponsorEmail ?? "").trim(),
-      p_is_anonymous: input.isAnonymous,
+      p_is_anonymous: false,
       p_billing_mode: billingMode,
-      p_notify_on_adoption: input.notifyOnAdoption,
+      p_notify_on_adoption: true,
     });
 
     if (error) {

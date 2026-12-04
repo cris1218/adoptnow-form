@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   useEffect,
   useMemo,
+  useRef,
   useState,
   useTransition,
 } from "react";
@@ -85,8 +86,6 @@ export function ApadrinharClient({ cat }: { cat: PublicSponsorshipCat }) {
   const [sponsorPhone, setSponsorPhone] = useState("");
   const [sponsorEmail, setSponsorEmail] = useState("");
   const [amountText, setAmountText] = useState("50");
-  const [isAnonymous, setIsAnonymous] = useState(false);
-  const [notifyOnAdoption, setNotifyOnAdoption] = useState(true);
   const [payMethod, setPayMethod] = useState<PayMethod>("pix");
   const [nameTouched, setNameTouched] = useState(false);
   const [phoneTouched, setPhoneTouched] = useState(false);
@@ -104,6 +103,8 @@ export function ApadrinharClient({ cat }: { cat: PublicSponsorshipCat }) {
     null
   );
   const [linkCopied, setLinkCopied] = useState(false);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const lightboxRef = useRef<HTMLDialogElement>(null);
 
   const amountCents = useMemo(
     () => parseAmountToCents(amountText),
@@ -125,6 +126,21 @@ export function ApadrinharClient({ cat }: { cat: PublicSponsorshipCat }) {
     const id = window.setInterval(() => setNowMs(Date.now()), 1000);
     return () => window.clearInterval(id);
   }, [activeOrder]);
+
+  useEffect(() => {
+    const dialog = lightboxRef.current;
+    if (!dialog) return;
+    if (lightboxOpen) {
+      if (!dialog.open) dialog.showModal();
+      document.body.style.overflow = "hidden";
+    } else {
+      if (dialog.open) dialog.close();
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [lightboxOpen]);
 
   useEffect(() => {
     if (!activeOrder || activeOrder.status !== "awaiting_payment") return;
@@ -196,9 +212,7 @@ export function ApadrinharClient({ cat }: { cat: PublicSponsorshipCat }) {
         sponsorName,
         sponsorPhone,
         sponsorEmail,
-        isAnonymous,
         billingMode,
-        notifyOnAdoption,
       });
       if (!result.ok || !result.order) {
         showAlert(
@@ -248,9 +262,7 @@ export function ApadrinharClient({ cat }: { cat: PublicSponsorshipCat }) {
         sponsorName,
         sponsorPhone,
         sponsorEmail,
-        isAnonymous,
         billingMode,
-        notifyOnAdoption,
         cardToken: data.cardToken,
         paymentMethodId: data.paymentMethodId,
         issuerId: data.issuerId,
@@ -342,12 +354,19 @@ export function ApadrinharClient({ cat }: { cat: PublicSponsorshipCat }) {
 
       <div className="overflow-hidden rounded-[1.75rem] border border-white/70 bg-white/90 shadow-[0_18px_50px_rgba(14,90,88,0.12)]">
         {cat.photoUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={cat.photoUrl}
-            alt={cat.name}
-            className="aspect-[4/5] max-h-80 w-full object-cover sm:aspect-[16/10]"
-          />
+          <button
+            type="button"
+            aria-label={`Ampliar foto de ${cat.name}`}
+            onClick={() => setLightboxOpen(true)}
+            className="block w-full cursor-zoom-in border-0 bg-transparent p-0"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={cat.photoUrl}
+              alt={cat.name}
+              className="aspect-[4/5] max-h-80 w-full object-cover sm:aspect-[16/10]"
+            />
+          </button>
         ) : (
           <div className="flex aspect-[16/10] w-full items-center justify-center bg-brand-bg text-brand-dark">
             <PawMark className="h-12 w-12 opacity-70" />
@@ -366,8 +385,9 @@ export function ApadrinharClient({ cat }: { cat: PublicSponsorshipCat }) {
               : ""}
           </p>
           <p className="text-sm leading-relaxed text-stone-600">
-            Apadrinhe com um valor mensal enquanto {cat.name} espera um lar.
-            Você ajuda nos custos e pode ser avisado quando for adotado.
+            Apadrinhar {cat.name} é um gesto de carinho enquanto{" "}
+            {cat.sex === "femea" ? "ela" : "ele"} espera a família certa. Com um
+            valor mensal você ajuda no cuidado do dia a dia.
           </p>
         </div>
       </div>
@@ -571,30 +591,6 @@ export function ApadrinharClient({ cat }: { cat: PublicSponsorshipCat }) {
               ) : null}
             </div>
 
-            <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-stone-200 bg-white px-3 py-3">
-              <input
-                type="checkbox"
-                checked={isAnonymous}
-                onChange={(event) => setIsAnonymous(event.target.checked)}
-                className="mt-1"
-              />
-              <span className="text-sm text-stone-800">
-                Ocultar meu nome na listagem pública
-              </span>
-            </label>
-
-            <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-stone-200 bg-white px-3 py-3">
-              <input
-                type="checkbox"
-                checked={notifyOnAdoption}
-                onChange={(event) => setNotifyOnAdoption(event.target.checked)}
-                className="mt-1"
-              />
-              <span className="text-sm text-stone-800">
-                Quero ser avisado quando {cat.name} for adotado
-              </span>
-            </label>
-
             {payMethod === "pix" ? (
               <button
                 type="button"
@@ -662,6 +658,42 @@ export function ApadrinharClient({ cat }: { cat: PublicSponsorshipCat }) {
           </div>
         </div>
       ) : null}
+
+      <dialog
+        ref={lightboxRef}
+        aria-label={`Foto de ${cat.name}`}
+        onClose={() => setLightboxOpen(false)}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) setLightboxOpen(false);
+        }}
+        className="recanto-lightbox fixed inset-0 z-50 m-0 h-dvh max-h-none w-screen max-w-none border-0 bg-transparent p-0 open:flex"
+      >
+        <div
+          className="relative flex h-full w-full items-center justify-center px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(4.5rem,calc(env(safe-area-inset-top)+3.5rem))]"
+          onClick={() => setLightboxOpen(false)}
+        >
+          <button
+            type="button"
+            onClick={(event) => {
+              event.stopPropagation();
+              setLightboxOpen(false);
+            }}
+            className="recanto-lightbox-ui absolute right-4 top-[max(0.75rem,env(safe-area-inset-top))] flex h-11 w-11 items-center justify-center rounded-full bg-white text-xl font-bold leading-none text-stone-800 shadow-lg"
+            aria-label="Fechar foto"
+          >
+            ×
+          </button>
+          {cat.photoUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={cat.photoUrl}
+              alt={cat.name}
+              className="recanto-lightbox-image max-h-full max-w-full object-contain"
+              onClick={(event) => event.stopPropagation()}
+            />
+          ) : null}
+        </div>
+      </dialog>
     </div>
   );
 }
