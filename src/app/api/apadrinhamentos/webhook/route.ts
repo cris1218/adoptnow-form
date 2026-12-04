@@ -80,6 +80,8 @@ export async function POST(request: NextRequest) {
       status?: string;
       duplicate?: boolean;
       message?: string;
+      notify_push?: boolean;
+      notify_whatsapp?: boolean;
     } | null;
 
     if (!result?.ok) {
@@ -91,7 +93,10 @@ export async function POST(request: NextRequest) {
 
     let notifications = { push: false, whatsapp: false };
     if (result.status === "paid" && !result.duplicate) {
-      notifications = await notifySponsorshipPaidSideEffects(paymentId);
+      notifications = await notifySponsorshipPaidSideEffects(paymentId, {
+        notifyPush: result.notify_push !== false,
+        notifyWhatsapp: result.notify_whatsapp === true,
+      });
     }
 
     return NextResponse.json({

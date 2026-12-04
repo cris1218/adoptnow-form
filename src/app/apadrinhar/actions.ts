@@ -62,10 +62,6 @@ async function loadCatName(catId: string): Promise<string> {
   return String(data?.name ?? "").trim() || "gatinho";
 }
 
-async function notifyPaid(paymentId: string) {
-  await notifySponsorshipPaidSideEffects(paymentId);
-}
-
 export async function loadSponsorshipCat(catId: string): Promise<{
   ok: boolean;
   message?: string;
@@ -495,13 +491,18 @@ export async function paySponsorshipWithCard(input: {
           ok?: boolean;
           status?: string;
           duplicate?: boolean;
+          notify_push?: boolean;
+          notify_whatsapp?: boolean;
         } | null;
         if (markResult?.ok && markResult.status === "paid") {
           status = "paid";
           paidAt = new Date().toISOString();
           if (!markResult.duplicate) {
             try {
-              await notifyPaid(created.payment_id);
+              await notifySponsorshipPaidSideEffects(created.payment_id, {
+                notifyPush: markResult.notify_push !== false,
+                notifyWhatsapp: markResult.notify_whatsapp === true,
+              });
             } catch (notifyError) {
               console.error("notifySponsorshipPaidSideEffects card", notifyError);
             }
@@ -542,7 +543,6 @@ export async function getSponsorshipPaymentStatus(paymentId: string): Promise<{
   message?: string;
   status?: SponsorshipPaymentOrder["status"];
   paidAt?: string | null;
-  publicToken?: string;
 }> {
   const id = paymentId.trim();
   if (!id) return { ok: false, message: "Pagamento inválido." };
@@ -555,7 +555,7 @@ export async function getSponsorshipPaymentStatus(paymentId: string): Promise<{
 
     const { data, error } = await admin
       .from("sponsorship_payments")
-      .select("id, status, paid_at, sponsorship_id")
+      .select("id, status, paid_at")
       .eq("id", id)
       .maybeSingle();
 
@@ -563,21 +563,10 @@ export async function getSponsorshipPaymentStatus(paymentId: string): Promise<{
       return { ok: false, message: "Pagamento não encontrado." };
     }
 
-    let publicToken = "";
-    if (data.sponsorship_id) {
-      const { data: sponsorship } = await admin
-        .from("sponsorships")
-        .select("public_token")
-        .eq("id", data.sponsorship_id)
-        .maybeSingle();
-      publicToken = String(sponsorship?.public_token ?? "");
-    }
-
     return {
       ok: true,
       status: data.status as SponsorshipPaymentOrder["status"],
       paidAt: data.paid_at ?? null,
-      publicToken,
     };
   } catch (error) {
     console.error("getSponsorshipPaymentStatus", error);
@@ -591,6 +580,7 @@ export async function cancelSponsorshipPublic(input: {
   ok: boolean;
   message?: string;
   alreadyCancelled?: boolean;
+  whatsappSent?: boolean;
   sponsorship?: PublicSponsorshipPortal;
 }> {
   const rate = await consumeActionRateLimit({
@@ -624,6 +614,7 @@ export async function cancelSponsorshipPublic(input: {
       ok?: boolean;
       message?: string;
       already_cancelled?: boolean;
+      status?: string;
       sponsor_name?: string;
       sponsor_phone?: string;
       cat_name?: string;
@@ -641,6 +632,7 @@ export async function cancelSponsorshipPublic(input: {
     const phone = String(payload.sponsor_phone ?? "").trim();
     const sponsorName = String(payload.sponsor_name ?? "");
     const catName = String(payload.cat_name ?? "");
+    let whatsappSent = false;
 
     if (!alreadyCancelled && phone && isEvolutionConfigured()) {
       try {
@@ -651,19 +643,24 @@ export async function cancelSponsorshipPublic(input: {
             catName,
           }),
         });
+        whatsappSent = true;
       } catch (whatsError) {
         console.error("cancelSponsorshipPublic whatsapp", whatsError);
       }
     }
 
     const refreshed = await loadSponsorshipByToken(token);
+    const fallbackMessage = alreadyCancelled
+      ? payload.status === "encerrado"
+        ? "Este apadrinhamento já estava encerrado."
+        : "Este apadrinhamento já estava cancelado."
+      : "Apadrinhamento cancelado.";
     return {
       ok: true,
       alreadyCancelled,
+      whatsappSent,
       sponsorship: refreshed.sponsorship,
-      message: alreadyCancelled
-        ? "Este apadrinhamento já estava cancelado."
-        : "Apadrinhamento cancelado.",
+      message: String(payload.message ?? fallbackMessage),
     };
   } catch (error) {
     console.error("cancelSponsorshipPublic", error);

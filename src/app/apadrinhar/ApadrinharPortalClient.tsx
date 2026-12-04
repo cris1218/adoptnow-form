@@ -374,9 +374,14 @@ export function ApadrinharPortalClient({
                         setActiveOrder(null);
                         setConfirmCancel(false);
                         setAlert({
-                          title: "Apadrinhamento cancelado",
+                          title: result.alreadyCancelled
+                            ? "Já cancelado"
+                            : "Apadrinhamento cancelado",
                           message:
-                            "Enviamos uma mensagem no seu WhatsApp. Sentiremos sua falta.",
+                            result.message ||
+                            (result.whatsappSent
+                              ? "Enviamos uma mensagem no seu WhatsApp. Sentiremos sua falta."
+                              : "Apadrinhamento cancelado."),
                           tone: "info",
                         });
                       } finally {

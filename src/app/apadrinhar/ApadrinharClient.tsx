@@ -142,7 +142,6 @@ export function ApadrinharClient({ cat }: { cat: PublicSponsorshipCat }) {
                 ...current,
                 status: "paid",
                 paidAt: result.paidAt ?? current.paidAt,
-                publicToken: result.publicToken || current.publicToken,
               }
             : current
         );

@@ -6,10 +6,19 @@ import {
   getSponsorshipThanksWhatsAppMessage,
 } from "@/lib/sponsorships";
 
-export async function notifySponsorshipPaidSideEffects(paymentId: string): Promise<{
+export async function notifySponsorshipPaidSideEffects(
+  paymentId: string,
+  options?: {
+    notifyPush?: boolean;
+    notifyWhatsapp?: boolean;
+  }
+): Promise<{
   push: boolean;
   whatsapp: boolean;
 }> {
+  const notifyPush = options?.notifyPush !== false;
+  const notifyWhatsapp = options?.notifyWhatsapp === true;
+
   const admin = getSupabaseAdmin();
   if (!admin) return { push: false, whatsapp: false };
 
@@ -49,28 +58,30 @@ export async function notifySponsorshipPaidSideEffects(paymentId: string): Promi
   );
 
   let push = false;
-  try {
-    const sent = await notifyStaffSponsorshipPaid({
-      sponsorshipId: String(sponsorship.id),
-      paymentId: String(data.id),
-      catName,
-      isAnonymous: Boolean(sponsorship.is_anonymous),
-      sponsorName,
-      amountCents: Number(data.amount_cents ?? 0),
-    });
-    push = sent > 0;
-  } catch (err) {
-    console.error("notifyStaffSponsorshipPaid", err);
+  if (notifyPush) {
+    try {
+      const sent = await notifyStaffSponsorshipPaid({
+        sponsorshipId: String(sponsorship.id),
+        paymentId: String(data.id),
+        catName,
+        isAnonymous: Boolean(sponsorship.is_anonymous),
+        sponsorName,
+        amountCents: Number(data.amount_cents ?? 0),
+      });
+      push = sent > 0;
+    } catch (err) {
+      console.error("notifyStaffSponsorshipPaid", err);
+    }
   }
 
   let whatsapp = false;
-  if (!sponsorPhone) {
+  if (notifyWhatsapp && !sponsorPhone) {
     console.warn("sponsorship thanks whatsapp skipped: sem telefone");
-  } else if (!isEvolutionConfigured()) {
+  } else if (notifyWhatsapp && !isEvolutionConfigured()) {
     console.warn(
       "sponsorship thanks whatsapp skipped: EVOLUTION_API_URL/KEY ausentes"
     );
-  } else {
+  } else if (notifyWhatsapp) {
     try {
       await sendWhatsAppText({
         phone: sponsorPhone,
