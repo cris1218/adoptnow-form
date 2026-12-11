@@ -882,7 +882,7 @@ export function RaffleClient({
 
   return (
     <div className="flex flex-col gap-5">
-      {raffle.status === "drawn" && displayWinners.length > 0 ? (
+      {displayWinners.length > 0 ? (
         <WinnersPodium winners={displayWinners} />
       ) : null}
 

@@ -55,6 +55,17 @@ export function RecantoCampaignsList({
           <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {raffles.map((raffle) => {
               const closed = raffle.status === "closed";
+              const drawn = raffle.status === "drawn";
+              const badgeLabel = drawn
+                ? "Sorteada"
+                : closed
+                  ? "Encerrada"
+                  : null;
+              const ctaLabel = drawn
+                ? "Ver ganhadores →"
+                : closed
+                  ? "Ver →"
+                  : "Participar →";
               return (
                 <a
                   key={raffle.id}
@@ -67,9 +78,9 @@ export function RecantoCampaignsList({
                       <p className="text-lg font-bold tracking-tight text-stone-900">
                         {raffle.title}
                       </p>
-                      {closed ? (
+                      {badgeLabel ? (
                         <span className="shrink-0 rounded-full bg-stone-200 px-2.5 py-1 text-xs font-semibold text-stone-700">
-                          Encerrada
+                          {badgeLabel}
                         </span>
                       ) : null}
                     </div>
@@ -78,11 +89,13 @@ export function RecantoCampaignsList({
                         {raffle.itemsDescription}
                       </p>
                     ) : null}
-                    <p className="text-sm font-semibold text-brand-dark">
-                      {formatCentsBrl(raffle.priceCents)} por número
-                    </p>
+                    {!drawn ? (
+                      <p className="text-sm font-semibold text-brand-dark">
+                        {formatCentsBrl(raffle.priceCents)} por número
+                      </p>
+                    ) : null}
                     <span className="inline-flex text-sm font-semibold text-stone-800 group-hover:text-brand-950">
-                      {closed ? "Ver →" : "Participar →"}
+                      {ctaLabel}
                     </span>
                   </div>
                 </a>

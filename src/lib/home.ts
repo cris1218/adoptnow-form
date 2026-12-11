@@ -1,4 +1,5 @@
 export type HomeCampaignStatus = "open" | "closed";
+export type HomeRaffleStatus = "open" | "closed" | "drawn";
 
 export type HomeRaffleCard = {
   id: string;
@@ -9,7 +10,7 @@ export type HomeRaffleCard = {
   photoUrls: string[];
   publicToken: string;
   drawAt: string | null;
-  status: HomeCampaignStatus;
+  status: HomeRaffleStatus;
 };
 
 export type HomeVaquinhaCard = {
@@ -31,6 +32,13 @@ function mapCampaignStatus(raw: unknown): HomeCampaignStatus {
     : "open";
 }
 
+function mapRaffleStatus(raw: unknown): HomeRaffleStatus {
+  const status = String(raw ?? "").trim().toLowerCase();
+  if (status === "drawn") return "drawn";
+  if (status === "closed") return "closed";
+  return "open";
+}
+
 export function mapHomeRaffle(raw: Record<string, unknown>): HomeRaffleCard {
   return {
     id: String(raw.id ?? ""),
@@ -43,7 +51,7 @@ export function mapHomeRaffle(raw: Record<string, unknown>): HomeRaffleCard {
       : [],
     publicToken: String(raw.public_token ?? ""),
     drawAt: raw.draw_at == null ? null : String(raw.draw_at),
-    status: mapCampaignStatus(raw.status),
+    status: mapRaffleStatus(raw.status),
   };
 }
 

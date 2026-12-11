@@ -28,7 +28,7 @@ async function listCampaignsViaAdmin(): Promise<{
       .select(
         "id, title, items_description, price_cents, numbers_count, photo_urls, public_token, draw_at, status, created_at"
       )
-      .in("status", ["open", "closed"])
+      .in("status", ["open", "closed", "drawn"])
       .order("created_at", { ascending: false }),
     admin
       .from("vaquinhas")
@@ -73,7 +73,10 @@ async function listCampaignsViaAdmin(): Promise<{
   const raffles = ((rafflesResult.data ?? []) as Record<string, unknown>[])
     .map(mapHomeRaffle)
     .sort((a, b) => {
-      if (a.status !== b.status) return a.status === "open" ? -1 : 1;
+      const rank = (status: HomeRaffleCard["status"]) =>
+        status === "open" ? 0 : status === "closed" ? 1 : 2;
+      const diff = rank(a.status) - rank(b.status);
+      if (diff !== 0) return diff;
       return 0;
     });
 
